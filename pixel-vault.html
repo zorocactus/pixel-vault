@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--sky1:#30509c;--sky2:#5478c8;--brick:#a8380a;--brick-d:#5c1e04;--panel:#ffffff;--ink:#141208;
+--good:#1b7a34;--mid:#8a5a00;--bad:#b4231c;--gold:#ffd23f;--on-gold:#171206;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#0a1230;--sky2:#142250;--panel:#201c12;--ink:#f6efe0;--good:#5ad27a;--mid:#f0c050;--bad:#ff8a7a}}
+:root[data-theme="dark"]{--sky1:#0a1230;--sky2:#142250;--panel:#201c12;--ink:#f6efe0;--good:#5ad27a;--mid:#f0c050;--bad:#ff8a7a}
+*{box-sizing:border-box;image-rendering:pixelated}
+body{margin:0;font-family:"Press Start 2P",monospace;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2));min-height:100vh}
+.cloud{position:absolute;width:60px;height:20px;background:#fff;border-radius:2px;
+  box-shadow:14px -8px 0 0 #fff,28px 0 0 0 #fff,-10px -6px 0 0 #fff;opacity:.85}
+main{max-width:620px;margin:0 auto;padding:30px 14px 90px;position:relative;z-index:1}
+h1{font-size:15px;text-align:center;color:#fff;text-shadow:3px 3px 0 var(--brick-d);margin-bottom:22px;letter-spacing:1px}
+.panel{background:var(--panel);border:4px solid var(--ink);border-radius:4px;padding:16px;margin-bottom:16px;
+  box-shadow:6px 6px 0 rgba(0,0,0,.35);font-size:11px;line-height:1.9;color:var(--ink)}
+.panel h2{font-size:11px;margin:0 0 10px;color:var(--ink)}
+label{display:block;margin:10px 0 4px;font-size:9px;color:var(--ink)}
+input[type=text],input[type=password]{width:100%;padding:9px;font-family:inherit;font-size:11px;
+  border:3px solid var(--ink);border-radius:2px;background:#fff;color:#141208}
+input[type=range]{width:100%}
+.btn{font-family:inherit;font-size:10px;padding:12px 14px;border:3px solid #141208;border-radius:3px;
+  background:var(--gold);color:var(--on-gold);cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.4);transition:transform .05s}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 rgba(0,0,0,.4)}
+.btn.ghost{background:#fff;color:#141208}
+.btn.danger{background:#9c1e18;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.chip{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--ink)}
+.bar{height:16px;border:3px solid var(--ink);border-radius:2px;background:#fff;overflow:hidden;margin-top:6px}
+.bar>div{height:100%;transition:width .25s}
+.coin{position:fixed;top:14px;right:14px;background:var(--gold);color:var(--on-gold);border:3px solid #141208;border-radius:50%;
+  width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:11px;z-index:5;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.entry{border:3px dashed var(--ink);border-radius:3px;padding:10px;margin-top:8px;font-size:10px;color:var(--ink)}
+.entry .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pw{font-family:monospace;letter-spacing:1px;word-break:break-all;color:var(--ink)}
+.msg{font-size:9px;margin-top:8px;color:var(--ink)}
+.ground{position:fixed;bottom:0;left:0;right:0;height:26px;
+  background:repeating-linear-gradient(90deg,var(--brick) 0 38px,var(--brick-d) 38px 42px),
+             repeating-linear-gradient(var(--brick) 0 10px,var(--brick-d) 10px 14px);
+  border-top:3px solid #141208;z-index:0}
+footer{text-align:center;font-size:8px;opacity:.85;margin-top:18px;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+hr{border:none;border-top:2px dashed var(--ink);margin:12px 0}
+.mblock{position:fixed;width:30px;height:30px;background:var(--gold);border:3px solid #141208;
+  border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:13px;
+  color:var(--on-gold);cursor:pointer;z-index:4;box-shadow:3px 3px 0 rgba(0,0,0,.35);
+  animation:float 2.4s ease-in-out infinite}
+.mblock.bump{transform:translateY(-10px)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<div class="cloud" style="top:40px;left:8%"></div>
+<div class="cloud" style="top:90px;left:70%"></div>
+<div class="mblock" style="top:120px;left:10%">?</div>
+<div class="mblock" style="top:150px;right:8%">?</div>
+<div class="coin" id="coin">x<span id="coinN">0</span></div>
+
+<main>
+<h1>PIXEL VAULT</h1>
+
+<section id="gate" class="panel">
+  <h2 id="gateTitle">Creer ton coffre</h2>
+  <p id="gateHint">Choisis un mot de passe MAITRE. Il deverrouille tout le reste, ne l'oublie pas, personne ne peut le recuperer a ta place.</p>
+  <label for="master">Mot de passe maitre</label>
+  <input type="password" id="master" autocomplete="new-password">
+  <div id="confirmWrap">
+    <label for="master2">Confirme-le</label>
+    <input type="password" id="master2" autocomplete="new-password">
+  </div>
+  <div class="row">
+    <button class="btn" id="gateBtn">ENTRER</button>
+  </div>
+  <p class="msg" id="gateMsg"></p>
+  <hr>
+  <div class="row">
+    <button class="btn ghost" id="exportBtn">EXPORTER LE COFFRE</button>
+    <button class="btn ghost" id="importBtn">IMPORTER UN COFFRE</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="msg" id="backupMsg"></p>
+</section>
+
+<section id="vaultUI" style="display:none">
+  <div class="panel">
+    <h2>GENERATEUR DE MOT DE PASSE</h2>
+    <label>Longueur : <span id="lenOut">16</span></label>
+    <input type="range" id="len" min="8" max="32" value="16">
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="cMaj" checked> MAJUSCULES</label>
+      <label class="chip"><input type="checkbox" id="cNum" checked> CHIFFRES</label>
+      <label class="chip"><input type="checkbox" id="cSym" checked> SYMBOLES</label>
+    </div>
+    <div class="row">
+      <button class="btn" id="genBtn">GENERER</button>
+      <button class="btn ghost" id="copyGenBtn">COPIER</button>
+    </div>
+    <p class="pw" id="genOut" style="margin-top:10px"></p>
+    <div class="bar"><div id="genBar"></div></div>
+    <p class="msg" id="genLabel"></p>
+  </div>
+
+  <div class="panel">
+    <h2>TESTER UN MOT DE PASSE</h2>
+    <input type="text" id="checkInput" placeholder="Colle un mot de passe ici...">
+    <div class="bar"><div id="checkBar"></div></div>
+    <p class="msg" id="checkLabel"></p>
+  </div>
+
+  <div class="panel">
+    <h2>AJOUTER AU COFFRE</h2>
+    <label>Site</label><input type="text" id="siteInput" placeholder="github.com">
+    <label>Identifiant</label><input type="text" id="userInput" placeholder="iwan">
+    <label>Mot de passe (vide = celui genere plus haut)</label>
+    <input type="text" id="pwInput">
+    <div class="row"><button class="btn" id="addBtn">AJOUTER</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>TON COFFRE (<span id="count">0</span>)</h2>
+    <div id="entries"></div>
+    <hr>
+    <div class="row">
+      <button class="btn ghost" id="exportBtn2">EXPORTER LE COFFRE</button>
+      <button class="btn danger" id="lockBtn">VERROUILLER LE COFFRE</button>
+    </div>
+  </div>
+</section>
+
+<footer>Tout reste chiffre dans ce navigateur (AES-GCM). Rien n'est envoye nulle part.</footer>
+</main>
+<div class="ground"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const te=new TextEncoder(), td=new TextDecoder();
+const b64e=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64d=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+
+let key=null, entries=[], coins=0;
+const BLOB_KEY="pixelvault_blob";
+
+function bumpCoin(n=1){ coins+=n; $("coinN").textContent=coins; }
+
+function spawnFloatText(near, text){
+  const r=near.getBoundingClientRect();
+  const span=document.createElement("span");
+  span.textContent=text;
+  span.style.cssText=`position:fixed;left:${r.left+r.width/2-10}px;top:${r.top-6}px;font-size:9px;color:#fff;text-shadow:1px 1px 0 #000;z-index:9;pointer-events:none;transition:transform .7s ease-out, opacity .7s ease-out;transform:translateY(0);opacity:1;`;
+  document.body.appendChild(span);
+  requestAnimationFrame(()=>{ span.style.transform="translateY(-26px)"; span.style.opacity="0"; });
+  setTimeout(()=>span.remove(), 750);
+}
+document.querySelectorAll(".mblock").forEach(el=>{
+  el.addEventListener("click", ()=>{
+    el.classList.add("bump");
+    spawnFloatText(el, "+1");
+    bumpCoin();
+    setTimeout(()=>el.classList.remove("bump"), 220);
+  });
+});
+
+async function deriveKey(password, saltBytes){
+  const base=await crypto.subtle.importKey("raw", te.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:saltBytes, iterations:150000, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function saveVault(){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const blob=JSON.parse(localStorage.getItem(BLOB_KEY));
+  const cipher=await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, te.encode(JSON.stringify(entries)));
+  localStorage.setItem(BLOB_KEY, JSON.stringify({salt:blob.salt, iv:b64e(iv), data:b64e(cipher)}));
+}
+async function loadVault(k){
+  const blob=JSON.parse(localStorage.getItem(BLOB_KEY));
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(blob.iv)}, k, b64d(blob.data));
+  return JSON.parse(td.decode(plain));
+}
+
+function renderEntries(){
+  $("count").textContent=entries.length;
+  $("entries").innerHTML = entries.length ? entries.map((e,i)=>`
+    <div class="entry">
+      <div class="meta"><b>${esc(e.site)}</b><span>${esc(e.user)}</span></div>
+      <p class="pw" id="epw${i}">************</p>
+      <div class="row">
+        <button class="btn ghost" onclick="revealEntry(${i})">VOIR</button>
+        <button class="btn ghost" onclick="copyEntry(${i})">COPIER</button>
+        <button class="btn danger" onclick="deleteEntry(${i})">SUPPRIMER</button>
+      </div>
+    </div>`).join("") : "<p class='msg'>Coffre vide pour l'instant.</p>";
+}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+window.revealEntry=i=>{ $(`epw${i}`).textContent = entries[i].pass; };
+window.copyEntry=async i=>{
+  await navigator.clipboard.writeText(entries[i].pass);
+  setTimeout(()=>navigator.clipboard.writeText("").catch(()=>{}), 20000);
+  alert("Copie ! Le presse-papier sera vide dans 20s.");
+};
+window.deleteEntry=async i=>{ entries.splice(i,1); await saveVault(); renderEntries(); };
+
+const COMMON=new Set(["123456","password","123456789","azerty","qwerty","111111","abc123","iloveyou","admin","motdepasse","azertyuiop","000000","1234567","letmein","monkey","dragon"]);
+function strength(pw){
+  if(!pw) return {score:0,label:"",color:"#fff"};
+  if(COMMON.has(pw.toLowerCase())) return {score:5,label:"Mot de passe tres courant, a eviter absolument",color:"var(--bad)"};
+  let pool=0;
+  if(/[a-z]/.test(pw)) pool+=26;
+  if(/[A-Z]/.test(pw)) pool+=26;
+  if(/[0-9]/.test(pw)) pool+=10;
+  if(/[^a-zA-Z0-9]/.test(pw)) pool+=32;
+  const entropy = pw.length * Math.log2(Math.max(pool,1));
+  let pct, label, color;
+  if(pw.length<8 || entropy<28){ pct=20; label="Faible -- trop court ou trop simple"; color="var(--bad)"; }
+  else if(entropy<40){ pct=50; label="Correct, peut mieux faire"; color="var(--mid)"; }
+  else if(entropy<60){ pct=75; label="Solide"; color="var(--good)"; }
+  else { pct=100; label="Tres solide"; color="var(--good)"; }
+  return {score:pct,label:`${label} (environ ${Math.round(entropy)} bits d'entropie)`,color};
+}
+$("checkInput").addEventListener("input", e=>{
+  const r=strength(e.target.value);
+  $("checkBar").style.width=r.score+"%"; $("checkBar").style.background=r.color;
+  $("checkLabel").textContent=r.label;
+});
+
+$("len").addEventListener("input", e=> $("lenOut").textContent=e.target.value);
+function genPassword(){
+  const len=+$("len").value;
+  let chars="abcdefghijklmnopqrstuvwxyz";
+  if($("cMaj").checked) chars+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if($("cNum").checked) chars+="0123456789";
+  if($("cSym").checked) chars+="!@#$%^&*-_=+?";
+  const arr=new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, n=>chars[n % chars.length]).join("");
+}
+$("genBtn").onclick=()=>{
+  const pw=genPassword();
+  $("genOut").textContent=pw;
+  const r=strength(pw);
+  $("genBar").style.width=r.score+"%"; $("genBar").style.background=r.color;
+  $("genLabel").textContent=r.label;
+  $("pwInput").value=pw;
+  bumpCoin();
+};
+$("copyGenBtn").onclick=async()=>{
+  if(!$("genOut").textContent) return;
+  await navigator.clipboard.writeText($("genOut").textContent);
+  setTimeout(()=>navigator.clipboard.writeText("").catch(()=>{}), 20000);
+  alert("Copie ! Le presse-papier sera vide dans 20s.");
+};
+
+$("addBtn").onclick=async()=>{
+  const site=$("siteInput").value.trim(), user=$("userInput").value.trim();
+  const pass=$("pwInput").value || $("genOut").textContent;
+  if(!site || !pass){ alert("Donne au moins un site et un mot de passe (ou genere-en un)."); return; }
+  entries.push({site,user,pass});
+  await saveVault();
+  renderEntries();
+  $("siteInput").value=""; $("userInput").value=""; $("pwInput").value="";
+  bumpCoin();
+};
+
+$("lockBtn").onclick=()=>{
+  key=null; entries=[];
+  $("vaultUI").style.display="none";
+  $("gate").style.display="block";
+  setupGate();
+};
+
+function exportVault(){
+  const blob=localStorage.getItem(BLOB_KEY);
+  if(!blob){ alert("Il n'y a pas encore de coffre a exporter."); return; }
+  const file=new Blob([blob], {type:"application/json"});
+  const url=URL.createObjectURL(file);
+  const a=document.createElement("a");
+  a.href=url; a.download="pixel-vault-export.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+$("exportBtn").onclick=exportVault;
+$("exportBtn2").onclick=exportVault;
+
+$("importBtn").onclick=()=> $("importFile").click();
+$("importFile").addEventListener("change", async e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  try{
+    const text=await file.text();
+    const parsed=JSON.parse(text);
+    if(!parsed.salt || typeof parsed.data!=="string"){ throw new Error("format"); }
+    if(localStorage.getItem(BLOB_KEY) && !confirm("Cela va remplacer ton coffre actuel sur cet appareil. Continuer ?")){ e.target.value=""; return; }
+    localStorage.setItem(BLOB_KEY, JSON.stringify(parsed));
+    key=null; entries=[];
+    $("vaultUI").style.display="none"; $("gate").style.display="block";
+    setupGate();
+    $("backupMsg").textContent="Coffre importe. Deverrouille-le avec le mot de passe maitre utilise lors de l'export.";
+  }catch(err){
+    $("backupMsg").textContent="Fichier invalide, ce n'est pas un export Pixel Vault.";
+  }
+  e.target.value="";
+});
+
+function setupGate(){
+  const existing=localStorage.getItem(BLOB_KEY);
+  $("master").value=""; $("master2").value=""; $("gateMsg").textContent="";
+  if(existing){
+    $("gateTitle").textContent="COFFRE VERROUILLE";
+    $("gateHint").textContent="Entre ton mot de passe maitre pour deverrouiller ton coffre.";
+    $("confirmWrap").style.display="none";
+    $("gateBtn").textContent="DEVERROUILLER";
+  } else {
+    $("gateTitle").textContent="Creer ton coffre";
+    $("gateHint").textContent="Choisis un mot de passe MAITRE. Il deverrouille tout le reste, ne l'oublie pas, personne ne peut le recuperer a ta place.";
+    $("confirmWrap").style.display="block";
+    $("gateBtn").textContent="CREER LE COFFRE";
+  }
+}
+$("gateBtn").onclick=async()=>{
+  const existing=localStorage.getItem(BLOB_KEY);
+  const pw=$("master").value;
+  if(!pw){ $("gateMsg").textContent="Tape un mot de passe maitre."; return; }
+  if(existing){
+    try{
+      const blob=JSON.parse(existing);
+      const k=await deriveKey(pw, b64d(blob.salt));
+      entries=await loadVault(k);
+      key=k;
+      $("gate").style.display="none"; $("vaultUI").style.display="block";
+      renderEntries();
+    }catch(e){ $("gateMsg").textContent="Mot de passe maitre incorrect."; }
+  } else {
+    if(pw!==$("master2").value){ $("gateMsg").textContent="Les deux mots de passe ne correspondent pas."; return; }
+    if(pw.length<8){ $("gateMsg").textContent="Prends au moins 8 caracteres pour ton mot de passe maitre."; return; }
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    key=await deriveKey(pw, salt);
+    entries=[];
+    localStorage.setItem(BLOB_KEY, JSON.stringify({salt:b64e(salt), iv:"", data:""}));
+    await saveVault();
+    $("gate").style.display="none"; $("vaultUI").style.display="block";
+    renderEntries();
+  }
+};
+setupGate();
+</script>
+</body>
+</html>
